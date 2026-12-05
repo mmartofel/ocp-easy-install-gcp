@@ -31,6 +31,8 @@ It simplifies the setup process by handling instance type selection, pull secret
     - Red Hat OpenShift Container Platform (OCP)
     - Red Hat OpenShift Platform Plus (OPP)
 
+> **Note:** The marketplace images listed in `instances/marketplace` (`redhat-coreos-{oke,ocp,opp}-413-x86-64-202305021736` from project `redhat-marketplace-public`) are still the official offers for **OpenShift 5.0**. They are boot images that carry the marketplace license. On first boot each node switches to the RHCOS version shipped in the selected release, so the `413` in the name is expected. Red Hat docs say to use them **only for compute nodes**. Control plane nodes keep the default RHCOS image, so you don't pay marketplace licensing for them. The installer checks that the selected image exists in GCP before it starts the install.
+
 ---
 
 ## ⚙️ Requirements
@@ -88,7 +90,7 @@ Follow the interactive prompts to:
 1. Choose your subscription mode:
    - Bring Your Own Subscription (default)
    - Marketplace
-2. If "Marketplace" is selected, choose the OpenShift SKU for master and worker nodes.
+2. If "Marketplace" is selected, choose the OpenShift SKU (OKE, OCP or OPP). The marketplace image is used for worker (compute) nodes only.
 3. Select master and worker instance types.
 4. Choose the OpenShift version.
 
