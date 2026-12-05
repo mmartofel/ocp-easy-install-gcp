@@ -99,6 +99,25 @@ select_ocp_sku_type() {
 }
 
 ##############################################
+# VERIFY MARKETPLACE IMAGE EXISTS IN GCP
+##############################################
+verify_marketplace_image() {
+  local image="$1"
+
+  log_info "Verifying marketplace image $image in redhat-marketplace-public..."
+
+  gcloud compute images describe "$image" \
+    --project=redhat-marketplace-public \
+    --format="value(name)" >/dev/null 2>&1 || {
+    log_error "Marketplace image '$image' not found in project redhat-marketplace-public."
+    log_error "Check the current offers in the OpenShift docs ('Using the Google Cloud Marketplace offering') and update $OCP_SKU_FILE"
+    exit 1
+  }
+
+  log_success "Marketplace image verified: $image"
+}
+
+##############################################
 # PRE-FLIGHT CHECKS (GCP)
 ##############################################
 preflight_checks() {
@@ -112,7 +131,7 @@ preflight_checks() {
   [[ -f "$SSH_KEY_FILE" ]] || { log_error "SSH key not found"; exit 1; }
 
   if [[ "$OFFER_TYPE" == "marketplace" ]]; then
-    [[ -d "./instances/marketplace" ]] || { log_error "Marketplace images directory not found"; exit 1; }
+    [[ -f "$OCP_SKU_FILE" ]] || { log_error "Marketplace images file not found: $OCP_SKU_FILE"; exit 1; }
   else
     [[ -f "$MASTER_FILE" ]] || { log_error "Master instance list not found"; exit 1; }
     [[ -f "$WORKER_FILE" ]] || { log_error "Worker instance list not found"; exit 1; }
@@ -403,6 +422,7 @@ main() {
 
   if [[ "$OFFER_TYPE" == "marketplace" ]]; then
     OCP_SKU_TYPE=$(select_ocp_sku_type "$OCP_SKU_FILE" "openshift")
+    verify_marketplace_image "$OCP_SKU_TYPE"
   fi
 
   MASTER_INSTANCE_TYPE=$(select_instance_type "$MASTER_FILE" "master")
