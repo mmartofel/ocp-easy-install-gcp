@@ -31,7 +31,9 @@ It simplifies the setup process by handling instance type selection, pull secret
     - Red Hat OpenShift Container Platform (OCP)
     - Red Hat OpenShift Platform Plus (OPP)
 
-> **Note:** The marketplace images listed in `instances/marketplace` (`redhat-coreos-{oke,ocp,opp}-413-x86-64-202305021736` from project `redhat-marketplace-public`) are still the official offers for **OpenShift 5.0**. They are boot images that carry the marketplace license. On first boot each node switches to the RHCOS version shipped in the selected release, so the `413` in the name is expected. Red Hat docs say to use them **only for compute nodes**. Control plane nodes keep the default RHCOS image, so you don't pay marketplace licensing for them. The installer checks that the selected image exists in GCP before it starts the install.
+> **Note:** The marketplace images listed in `instances/marketplace` (`redhat-coreos-{oke,ocp,opp}-413-x86-64-202305021736` from project `redhat-marketplace-public`) are boot images that carry the marketplace license. They are used **only for compute nodes**. Control plane nodes keep the default RHCOS image, so you don't pay marketplace licensing for them. The installer checks that the selected image exists in GCP before it starts the install.
+>
+> ⚠️ **Marketplace mode works with OpenShift 4.x only.** These images are RHCOS 9 (4.13). On 4.x each node switches to the release's RHCOS 9 on first boot, which works. OpenShift 5.x uses RHCOS 10, and a node booted from these images cannot switch to it: the reboot fails with `Failed to mount composefs` and the node never joins the cluster, so the install times out (see [issue #13](https://github.com/mmartofel/ocp-easy-install-gcp/issues/13)). Until Red Hat publishes RHCOS 10 based marketplace images, use **Bring Your Own Subscription** for 5.x, or Marketplace with a 4.x channel (for example `CHANNEL=stable-4.21`).
 
 ---
 
@@ -90,7 +92,7 @@ Follow the interactive prompts to:
 1. Choose your subscription mode:
    - Bring Your Own Subscription (default)
    - Marketplace
-2. If "Marketplace" is selected, choose the OpenShift SKU (OKE, OCP or OPP). The marketplace image is used for worker (compute) nodes only.
+2. If "Marketplace" is selected, choose the OpenShift SKU (OKE, OCP or OPP). The marketplace image is used for worker (compute) nodes only, and works with OpenShift 4.x only (see the note above).
 3. Select master and worker instance types.
 4. Choose the OpenShift version.
 
